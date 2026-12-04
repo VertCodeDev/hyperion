@@ -99,6 +99,12 @@ class ArmorPackTest {
             assertTrue(box[0] >= -8f && box[2] <= 8f && box[1] >= -8f && box[3] <= 8f, icon + " overflows the slot");
             assertEquals(0f, (box[0] + box[2]) / 2f, 0.01f, icon + " is off center");
             assertTrue(model.getAsJsonObject("display").has("head") == icon.equals("helmet"));
+            // Held, a piece is drawn no bigger than a block held, not at its worn size.
+            for (String hand : List.of("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand")) {
+                JsonObject view = model.getAsJsonObject("display").getAsJsonObject(hand);
+                assertTrue(view != null, icon + " has no " + hand + " view");
+                assertTrue(view.getAsJsonArray("scale").get(0).getAsFloat() <= 0.4f, icon + " is too big in " + hand);
+            }
         }
 
         assertTrue(files.containsKey("assets/hyperion/models/armor/frost/chestplate_icon.json"));

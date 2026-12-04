@@ -30,7 +30,12 @@ final class IconFit {
     static final View GUI = new View("gui", 30f, 225f, 0f, 16f, 0.625f, false, 0f);
     static final View GROUND = new View("ground", 0f, 0f, 0f, 8f, 0.5f, true, 2f);
     static final View FIXED = new View("fixed", 0f, 180f, 0f, 16f, 0.5f, true, 0f);
-    static final List<View> VIEWS = List.of(GUI, GROUND, FIXED);
+    // In hand like vanilla's blocks: turned the same way, never bigger than a block held.
+    static final View THIRD_RIGHT = new View("thirdperson_righthand", 75f, 45f, 0f, 6f, 0.375f, true, 2.5f);
+    static final View THIRD_LEFT = new View("thirdperson_lefthand", 75f, 225f, 0f, 6f, 0.375f, true, 2.5f);
+    static final View FIRST_RIGHT = new View("firstperson_righthand", 0f, 45f, 0f, 6.4f, 0.4f, true, 0f);
+    static final View FIRST_LEFT = new View("firstperson_lefthand", 0f, 225f, 0f, 6.4f, 0.4f, true, 0f);
+    static final List<View> VIEWS = List.of(GUI, GROUND, FIXED, THIRD_RIGHT, THIRD_LEFT, FIRST_RIGHT, FIRST_LEFT);
 
     private static final float CENTER = 8f;
     private static final float MOST_TRANSLATION = 80f;
