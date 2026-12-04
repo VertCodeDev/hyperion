@@ -98,6 +98,10 @@ Set `armor.shader: true` and run `/hy reload` to try it. What to know first:
 - **Hyperion downloads the Minecraft client jar once**, from Mojang, into
   `plugins/Hyperion/cache`, and reads the vanilla shader from it. It never ships Mojang's files.
 - **Players on another version through ViaVersion see the flat look**, not a broken shader.
+- **A shader that does not compile takes the whole pack down**: the client drops the pack and every
+  custom item shows as a missing texture. From 26.3 the client compiles shaders for Vulkan, so
+  Hyperion's build tests compile the patched shader with `glslc` the same way. Install shaderc
+  (`brew install shaderc`) to run those tests.
 
 ## Giving armor
 

@@ -3,6 +3,14 @@
 
 const float HY_DISTANCE = ${DISTANCE};
 
+// From 26.3 the game compiles every shader for Vulkan, where the vertex's index is
+// gl_VertexIndex and OpenGL's name for it does not exist; glslang defines VULKAN when it does that.
+#ifdef VULKAN
+#define HY_VERTEX_INDEX gl_VertexIndex
+#else
+#define HY_VERTEX_INDEX gl_VertexID
+#endif
+
 // Vanilla's armor boxes other than the head: body, right arm, left arm, right leg, left leg.
 // Texture offset and size (u, v, width, height), depth, lowest corner and size in model space.
 const vec4 HY_LAYOUT[5] = vec4[5](
@@ -82,8 +90,8 @@ void hy_armor(inout vec3 position, inout vec3 normal, inout vec2 uv, vec4 color)
     hy_flags.x = 1.0;
 
     vec2 pixel = uv * vec2(64.0, 32.0);
-    int corner = gl_VertexID % 4;
-    int face = (gl_VertexID / 4) % 6;
+    int corner = HY_VERTEX_INDEX % 4;
+    int face = (HY_VERTEX_INDEX / 4) % 6;
     int part = hy_part(pixel, face, corner);
     bool drawn = part >= 0 && ((parts >> part) & 1) == 1;
     if (kind == 0) {
