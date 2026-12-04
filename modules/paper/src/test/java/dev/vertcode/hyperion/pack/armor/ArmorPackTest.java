@@ -84,6 +84,16 @@ class ArmorPackTest {
                 continue;
             }
 
+            // The client refuses a whole model with a cube outside -16 to 32.
+            for (var element : model.getAsJsonArray("elements")) {
+                for (String corner : List.of("from", "to")) {
+                    for (var value : element.getAsJsonObject().getAsJsonArray(corner)) {
+                        float v = value.getAsFloat();
+                        assertTrue(v >= -16f && v <= 32f, icon + " has a cube outside the client's bounds: " + v);
+                    }
+                }
+            }
+
             float[] box = IconFitTest.screenBox(model.getAsJsonArray("elements"),
                     model.getAsJsonObject("display").getAsJsonObject("gui"));
             assertTrue(box[0] >= -8f && box[2] <= 8f && box[1] >= -8f && box[3] <= 8f, icon + " overflows the slot");

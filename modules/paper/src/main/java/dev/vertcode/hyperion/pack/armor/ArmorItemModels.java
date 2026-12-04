@@ -94,7 +94,7 @@ final class ArmorItemModels {
         float farthest = 0f;
         for (Vector3f[] box : boxes) {
             for (Vector3f corner : box) {
-                farthest = Math.max(farthest, corner.sub(CENTER, CENTER, CENTER, new Vector3f()).absolute().maxComponent());
+                farthest = Math.max(farthest, largest(corner.sub(CENTER, CENTER, CENTER, new Vector3f()).absolute()));
             }
         }
 
@@ -137,7 +137,7 @@ final class ArmorItemModels {
         }
 
         Vector3f middle = cubes.isEmpty() ? new Vector3f() : new Vector3f(min).add(max).mul(0.5f);
-        float size = cubes.isEmpty() ? 1f : new Vector3f(max).sub(min).maxComponent();
+        float size = cubes.isEmpty() ? 1f : largest(new Vector3f(max).sub(min));
         // Grown or shrunk to a block's size; the display transforms then fit it to the slot.
         float scale = PIXELS / Math.max(SMALLEST_SIZE, size);
 
@@ -450,5 +450,16 @@ final class ArmorItemModels {
      */
     private static float round(final float value) {
         return Math.round(value * 10_000f) / 10_000f;
+    }
+
+    /**
+     * Return a vector's largest component. JOML's {@code maxComponent()} returns the index of it,
+     * not its value.
+     *
+     * @param vector the vector
+     * @return its largest component
+     */
+    private static float largest(final Vector3fc vector) {
+        return Math.max(vector.x(), Math.max(vector.y(), vector.z()));
     }
 }
