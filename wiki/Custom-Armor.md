@@ -38,7 +38,7 @@ Textures are told apart by name:
 | `flat_inner` | The flat look of the leggings |
 | `flat_outer_tint`, `flat_inner_tint` | The part of the flat look that takes the dye color |
 | `flat_outer_glow`, `flat_inner_glow` | The part of the flat look that lights up, where the shader runs |
-| `icon_<piece>` | A piece's inventory icon, such as `icon_helmet`. Without one, the icon is the piece in 3D. |
+| `icon_<piece>` | A piece's inventory icon, such as `icon_helmet`. Without one, the icon is the piece in 3D, scaled and centered to fit the slot (`armor.icon-fit`). |
 | Any other | The model's own texture. A name ending in `_tint` takes the dye color, one ending in `_glow` lights up. |
 
 You do not have to draw a flat texture. Without one, Hyperion paints it by projecting your model
@@ -85,6 +85,8 @@ armor:
   render-distance: 32
   # The most equipment layers a set may use for 3D.
   max-layers: 16
+  # How much of an inventory slot a 3D armor icon fills, above 0 and at most 1.
+  icon-fit: 0.9
 ```
 
 Set `armor.shader: true` and run `/hy reload` to try it. What to know first:

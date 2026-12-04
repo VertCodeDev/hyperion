@@ -75,6 +75,7 @@ public record HyperionConfig(
     private static final int DEFAULT_PREVIEW_SECONDS = 120;
     private static final int DEFAULT_ARMOR_DISTANCE = 32;
     private static final int DEFAULT_MAX_LAYERS = 16;
+    private static final float DEFAULT_ICON_FIT = 0.9f;
     private static final int MOST_LAYERS = 64;
 
     /**
@@ -221,7 +222,13 @@ public record HyperionConfig(
             layers = DEFAULT_MAX_LAYERS;
         }
 
-        return new ArmorSettings(config.getBoolean("armor.shader", false), distance, layers);
+        float fit = (float) config.getDouble("armor.icon-fit", DEFAULT_ICON_FIT);
+        if (!(fit > 0f && fit <= 1f)) {
+            logger.warning(String.format(BAD_VALUE, fit, "armor.icon-fit", DEFAULT_ICON_FIT));
+            fit = DEFAULT_ICON_FIT;
+        }
+
+        return new ArmorSettings(config.getBoolean("armor.shader", false), distance, layers, fit);
     }
 
     /**
