@@ -132,8 +132,11 @@ public final class EntityBox implements HitboxTarget, ModelHitbox {
                 here = this.entity.getLocation();
             }
 
-            Vector3d known = this.seen.get(id);
-            Location at = known == null ? here : new Location(here.getWorld(), known.getX(), known.getY(), known.getZ());
+            // The entity's spawn is caught when the model came with it. A model put on an entity
+            // the viewer already had starts from where the entity is now, close to where their
+            // client has it, until the server next sends the entity's full position.
+            Vector3d known = this.seen.computeIfAbsent(id, unknown -> new Vector3d(this.entity.getX(), this.entity.getY(), this.entity.getZ()));
+            Location at = new Location(here.getWorld(), known.getX(), known.getY(), known.getZ());
             this.shown.put(id, user);
             Packets.send(user, Packets.spawn(this.standId, this.standUuid, EntityTypes.ARMOR_STAND, at));
             Packets.send(user, Packets.metadata(this.standId, MarkerData.stand()));
