@@ -57,7 +57,7 @@ Call these on the thread that owns the entity or location.
 | `interpolation(int)` | Over how many ticks clients smooth each move |
 | `animation(String)` | An animation to start with |
 | `autoAnimations(boolean)` | Whether idle and walk play by themselves |
-| `hitboxMode(HitboxMode)` | `BONES`, `MODEL` or `NONE` |
+| `hitboxMode(HitboxMode)` | `BONES`, `MODEL`, `ENTITY` or `NONE` |
 | `hideBaseEntity(boolean)` | Whether the entity under the model is hidden |
 | `hiddenParts(Set<EntityPart>)` | Exactly which parts of the entity are hidden: `BODY`, `EQUIPMENT`, `NAME`, `FIRE`, `GLOW` |
 | `tint`, `glowing`, `glowColor`, `glint`, `brightness`, `billboard` | The look of every bone |

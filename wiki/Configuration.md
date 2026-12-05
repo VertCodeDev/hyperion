@@ -31,7 +31,7 @@ See [Bone Behaviors](Bone-Behaviors) for what each behavior does.
 | `behaviors.prefixes.<behavior>` | see the file | The name starts that give a bone each behavior, ignoring case |
 | `behaviors.head.max-yaw` | `50` | How far a head turns left or right, in degrees |
 | `behaviors.head.max-pitch` | `40` | How far a head turns up or down, in degrees |
-| `behaviors.hitboxes.mode` | `bones` | `bones`, `model` or `none` |
+| `behaviors.hitboxes.mode` | `bones` | `bones`, `model`, `entity` or `none` |
 | `behaviors.hitboxes.forward-damage` | `true` | Hits on a model on an entity hurt the entity |
 | `behaviors.seats.click-to-ride` | `true` | Right-clicking a model with a free seat sits the player in it |
 | `behaviors.seats.steering.enabled` | `false` | The player in the first seat steers the entity |
