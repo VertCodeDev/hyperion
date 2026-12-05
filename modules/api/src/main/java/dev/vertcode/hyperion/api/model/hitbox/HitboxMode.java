@@ -22,6 +22,16 @@ public enum HitboxMode {
     MODEL,
 
     /**
+     * The box of the entity carrying the model, the same size, which the entity's own box is.
+     * The entity is hidden under the model, and a Java client draws neither the body nor the box of
+     * a hidden entity, so its viewers get a box of their own that moves with the entity exactly as
+     * the entity moves on their screen, shows with F3+B, and aims a hit or click straight at the
+     * entity, as if the player hit the entity itself. Bedrock players hit the entity as always.
+     * A model on its own, with no entity, gets one box around all of it, as with {@link #MODEL}.
+     */
+    ENTITY,
+
+    /**
      * No hitbox at all: players aim straight through the model, at whatever stands behind it.
      * For a model that is only scenery, or whose clicks a plugin catches with a box of its own.
      */
