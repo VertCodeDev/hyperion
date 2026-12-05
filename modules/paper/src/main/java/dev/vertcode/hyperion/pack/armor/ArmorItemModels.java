@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -34,8 +35,8 @@ final class ArmorItemModels {
     private static final float PIXELS = 16f;
     private static final float CENTER = 8f;
     private static final float REACH = 24f;
-    private static final float ICON_SIZE = 15f;
     private static final float MAX_DISPLAY_SCALE = 4f;
+    private static final float SMALLEST_SIZE = 0.01f;
     private static final float ANGLE_STEP = 22.5f;
     private static final float MAX_ANGLE = 45f;
     private static final float ANGLE_EPSILON = 0.001f;
@@ -56,16 +57,19 @@ final class ArmorItemModels {
     private final JsonObject textures = new JsonObject();
     private final String namespace;
     private final String folder;
+    private final float iconMargin;
 
     /**
      * Prepare to write a set's item models, and write its textures.
      *
      * @param set the set
      * @param writer the pack
+     * @param iconMargin how much of the slot an icon fills, above 0 and at most 1
      */
-    ArmorItemModels(final HyperionArmorSet set, final PackWriter writer) {
+    ArmorItemModels(final HyperionArmorSet set, final PackWriter writer, final float iconMargin) {
         this.set = set;
         this.writer = writer;
+        this.iconMargin = iconMargin;
         this.namespace = set.key().namespace();
         this.folder = "armor/" + set.id();
         this.writeTextures();
@@ -90,7 +94,7 @@ final class ArmorItemModels {
         float farthest = 0f;
         for (Vector3f[] box : boxes) {
             for (Vector3f corner : box) {
-                farthest = Math.max(farthest, corner.sub(CENTER, CENTER, CENTER, new Vector3f()).absolute().maxComponent());
+                farthest = Math.max(farthest, largest(corner.sub(CENTER, CENTER, CENTER, new Vector3f()).absolute()));
             }
         }
 
@@ -98,9 +102,6 @@ final class ArmorItemModels {
         float scale = Math.min(MAX_DISPLAY_SCALE, 1f / shrink);
         JsonObject display = new JsonObject();
         display.add("head", transform(0, 0, 0, scale));
-        display.add("gui", transform(30, 225, 0, Math.min(1f, ICON_SIZE / Math.max(1f, extent(boxes) * shrink))));
-        display.add("ground", transform(0, 0, 0, 0.5f));
-        display.add("fixed", transform(0, 180, 0, 1f));
 
         return this.writeModel("helmet", cubes, point -> scaled(headPoint(point), shrink), display);
     }
@@ -136,14 +137,12 @@ final class ArmorItemModels {
         }
 
         Vector3f middle = cubes.isEmpty() ? new Vector3f() : new Vector3f(min).add(max).mul(0.5f);
-        float size = cubes.isEmpty() ? 1f : new Vector3f(max).sub(min).maxComponent();
-        float scale = Math.min(1f, PIXELS / Math.max(1f, size));
-        JsonObject display = new JsonObject();
-        display.add("gui", transform(30, 225, 0, 1f));
-        display.add("ground", transform(0, 0, 0, 0.5f));
-        display.add("fixed", transform(0, 180, 0, 1f));
+        float size = cubes.isEmpty() ? 1f : largest(new Vector3f(max).sub(min));
+        // Grown or shrunk to a block's size; the display transforms then fit it to the slot.
+        float scale = PIXELS / Math.max(SMALLEST_SIZE, size);
 
-        return this.writeModel(name, cubes, point -> new Vector3f(point).sub(middle).mul(scale).add(CENTER, CENTER, CENTER), display);
+        return this.writeModel(name, cubes, point -> new Vector3f(point).sub(middle).mul(scale).add(CENTER, CENTER, CENTER),
+                new JsonObject());
     }
 
     /**
@@ -162,7 +161,8 @@ final class ArmorItemModels {
      * @param name the model's file name
      * @param cubes the cubes
      * @param place moves a point from Blockbench's space into the model's
-     * @param display the display transforms
+     * @param display the display transforms other than the inventory, ground and item frame,
+     *     which are fitted to the cubes
      * @return the model's id
      */
     private String writeModel(
@@ -176,10 +176,15 @@ final class ArmorItemModels {
             elements.add(this.element(cube, place));
         }
 
+        JsonObject fitted = IconFit.displays(elements, this.iconMargin);
+        for (Map.Entry<String, JsonElement> entry : display.entrySet()) {
+            fitted.add(entry.getKey(), entry.getValue());
+        }
+
         JsonObject model = new JsonObject();
         model.add("textures", this.textures.deepCopy());
         model.add("elements", elements);
-        model.add("display", display);
+        model.add("display", fitted);
         this.writer.json(this.modelPath(name), model);
 
         return this.modelId(name);
@@ -367,27 +372,6 @@ final class ArmorItemModels {
     }
 
     /**
-     * Return the largest size of some boxes together.
-     *
-     * @param boxes the boxes, as lowest and highest corner
-     * @return the size, in pixels
-     */
-    private static float extent(final List<Vector3f[]> boxes) {
-        if (boxes.isEmpty()) {
-            return 1f;
-        }
-
-        Vector3f min = new Vector3f(Float.MAX_VALUE);
-        Vector3f max = new Vector3f(-Float.MAX_VALUE);
-        for (Vector3f[] box : boxes) {
-            min.min(box[0]).min(box[1]);
-            max.max(box[0]).max(box[1]);
-        }
-
-        return max.sub(min).maxComponent();
-    }
-
-    /**
      * Return the axis a rotation turns most around.
      *
      * @param rotation the rotation in degrees
@@ -466,5 +450,16 @@ final class ArmorItemModels {
      */
     private static float round(final float value) {
         return Math.round(value * 10_000f) / 10_000f;
+    }
+
+    /**
+     * Return a vector's largest component. JOML's {@code maxComponent()} returns the index of it,
+     * not its value.
+     *
+     * @param vector the vector
+     * @return its largest component
+     */
+    private static float largest(final Vector3fc vector) {
+        return Math.max(vector.x(), Math.max(vector.y(), vector.z()));
     }
 }

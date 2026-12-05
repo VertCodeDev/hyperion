@@ -133,7 +133,7 @@ public final class ArmorCompiler {
      * @param set the set
      */
     private void items(final HyperionArmorSet set) {
-        ArmorItemModels models = new ArmorItemModels(set, this.writer);
+        ArmorItemModels models = new ArmorItemModels(set, this.writer, this.build.settings().iconMargin());
         boolean definitions = Feature.ITEM_MODEL_DEFINITIONS.availableOn(this.version);
         boolean equippable = Feature.EQUIPPABLE.availableOn(this.version);
         for (ArmorSlot slot : ArmorSlot.values()) {

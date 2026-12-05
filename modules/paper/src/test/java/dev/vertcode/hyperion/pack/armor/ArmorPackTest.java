@@ -44,8 +44,8 @@ class ArmorPackTest {
     private static final PackSettings SETTINGS = new PackSettings(
             PackHosting.SELF_HOST, 8163, "", "", true, false, true, "paper", 10_000
     );
-    private static final ArmorSettings FLAT = new ArmorSettings(false, 32, 16);
-    private static final ArmorSettings SHADER = new ArmorSettings(true, 32, 16);
+    private static final ArmorSettings FLAT = new ArmorSettings(false, 32, 16, IconFit.DEFAULT_MARGIN);
+    private static final ArmorSettings SHADER = new ArmorSettings(true, 32, 16, IconFit.DEFAULT_MARGIN);
     private static final Logger LOGGER = Logger.getLogger("ArmorPackTest");
 
     @TempDir
@@ -67,6 +67,47 @@ class ArmorPackTest {
         assertEquals("minecraft:model", chestplate.get("type").getAsString());
         assertEquals("hyperion:armor/frost/chestplate_icon", chestplate.get("model").getAsString());
         assertTrue(json(files, "assets/hyperion/models/armor/frost/chestplate_icon.json").has("elements"));
+    }
+
+    @Test
+    void fitsEveryIconInsideTheInventorySlot() throws IOException {
+        Map<String, byte[]> files = this.build("1.21.4", FLAT).files();
+        for (String icon : List.of("helmet", "helmet_icon", "chestplate_icon", "leggings_icon", "boots_icon")) {
+            String path = "assets/hyperion/models/armor/frost/" + icon + ".json";
+            if (!files.containsKey(path)) {
+                continue;
+            }
+
+            JsonObject model = json(files, path);
+            if (!model.has("elements")) {
+                // A flat icon texture, drawn by vanilla's item/generated.
+                continue;
+            }
+
+            // The client refuses a whole model with a cube outside -16 to 32.
+            for (var element : model.getAsJsonArray("elements")) {
+                for (String corner : List.of("from", "to")) {
+                    for (var value : element.getAsJsonObject().getAsJsonArray(corner)) {
+                        float v = value.getAsFloat();
+                        assertTrue(v >= -16f && v <= 32f, icon + " has a cube outside the client's bounds: " + v);
+                    }
+                }
+            }
+
+            float[] box = IconFitTest.screenBox(model.getAsJsonArray("elements"),
+                    model.getAsJsonObject("display").getAsJsonObject("gui"));
+            assertTrue(box[0] >= -8f && box[2] <= 8f && box[1] >= -8f && box[3] <= 8f, icon + " overflows the slot");
+            assertEquals(0f, (box[0] + box[2]) / 2f, 0.01f, icon + " is off center");
+            assertTrue(model.getAsJsonObject("display").has("head") == icon.equals("helmet"));
+            // Held, a piece is drawn no bigger than a block held, not at its worn size.
+            for (String hand : List.of("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand")) {
+                JsonObject view = model.getAsJsonObject("display").getAsJsonObject(hand);
+                assertTrue(view != null, icon + " has no " + hand + " view");
+                assertTrue(view.getAsJsonArray("scale").get(0).getAsFloat() <= 0.4f, icon + " is too big in " + hand);
+            }
+        }
+
+        assertTrue(files.containsKey("assets/hyperion/models/armor/frost/chestplate_icon.json"));
     }
 
     @Test

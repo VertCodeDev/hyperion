@@ -44,6 +44,16 @@ class ShaderPatcherTest {
     }
 
     @Test
+    void usesTheVulkanVertexIndexWhenCompiledForVulkan() {
+        String patched = ShaderPatcher.armorVertex(ShaderSamples.VERTEX_LOCATED, 32f).orElseThrow();
+        String vulkan = "#ifdef VULKAN\n#define HY_VERTEX_INDEX gl_VertexIndex\n#else\n#define HY_VERTEX_INDEX gl_VertexID\n#endif";
+
+        assertTrue(patched.contains(vulkan));
+        assertEquals(patched.indexOf("gl_VertexID"), patched.lastIndexOf("gl_VertexID"));
+        assertTrue(patched.contains("int corner = HY_VERTEX_INDEX % 4;"));
+    }
+
+    @Test
     void decodesTheColorRightAfterVanillaSamplesIt() {
         String patched = ShaderPatcher.armorFragment(ShaderSamples.FRAGMENT, ShaderSamples.VERTEX).orElseThrow();
         String sample = "vec4 color = texture(Sampler0, texCoord0);";

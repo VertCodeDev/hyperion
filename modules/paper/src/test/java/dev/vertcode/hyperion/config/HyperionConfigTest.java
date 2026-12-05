@@ -165,7 +165,7 @@ class HyperionConfigTest {
 
     @Test
     void readsTheArmorSection() {
-        assertEquals(new ArmorSettings(false, 32, 16), HyperionConfig.of(this.bundled, this.logger, ITEMS).armor());
+        assertEquals(new ArmorSettings(false, 32, 16, 0.9f), HyperionConfig.of(this.bundled, this.logger, ITEMS).armor());
     }
 
     @Test
@@ -174,6 +174,6 @@ class HyperionConfigTest {
         this.bundled.set("armor.render-distance", 0);
         this.bundled.set("armor.max-layers", 500);
 
-        assertEquals(new ArmorSettings(true, 32, 16), HyperionConfig.of(this.bundled, this.logger, ITEMS).armor());
+        assertEquals(new ArmorSettings(true, 32, 16, 0.9f), HyperionConfig.of(this.bundled, this.logger, ITEMS).armor());
     }
 }
