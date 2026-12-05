@@ -18,6 +18,11 @@ public final class MarkerData {
     private static final int INTERACTION_WIDTH = 8;
     private static final int INTERACTION_HEIGHT = 9;
     private static final int INTERACTION_RESPONSIVE = 10;
+    private static final int FLAGS = 0;
+    private static final int NO_GRAVITY = 5;
+    private static final int STAND_FLAGS = 15;
+    private static final byte INVISIBLE = 0x20;
+    private static final byte STAND_MARKER = 0x10;
     private static final int TELEPORT_DURATION = 10;
     private static final int BILLBOARD = 15;
     private static final int TEXT = 23;
@@ -44,6 +49,21 @@ public final class MarkerData {
         data.add(new EntityData<>(INTERACTION_WIDTH, EntityDataTypes.FLOAT, width));
         data.add(new EntityData<>(INTERACTION_HEIGHT, EntityDataTypes.FLOAT, height));
         data.add(new EntityData<>(INTERACTION_RESPONSIVE, EntityDataTypes.BOOLEAN, true));
+
+        return data;
+    }
+
+    /**
+     * Build an armor stand that is only somewhere to sit: invisible and a marker, so it has no
+     * body, no box and no shadow, and its riders sit right at its feet.
+     *
+     * @return the data
+     */
+    public static List<EntityData<?>> stand() {
+        List<EntityData<?>> data = new ArrayList<>(3);
+        data.add(new EntityData<>(FLAGS, EntityDataTypes.BYTE, INVISIBLE));
+        data.add(new EntityData<>(NO_GRAVITY, EntityDataTypes.BOOLEAN, true));
+        data.add(new EntityData<>(STAND_FLAGS, EntityDataTypes.BYTE, STAND_MARKER));
 
         return data;
     }

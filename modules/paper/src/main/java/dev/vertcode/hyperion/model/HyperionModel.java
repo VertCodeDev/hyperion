@@ -177,7 +177,7 @@ final class HyperionModel implements Model {
     private @Nullable BedrockState bedrockState;
     private final HitboxMode hitboxMode;
     private final List<ModelTask> tasks = new ArrayList<>();
-    private @Nullable ModelBox box;
+    private @Nullable ModelHitbox box;
     private @Nullable DebugLabels debugLabels;
     private int stillTicks = STILL_TICKS;
     private double lastX;
@@ -339,7 +339,7 @@ final class HyperionModel implements Model {
             }
         }
 
-        ModelBox current = this.box;
+        ModelHitbox current = this.box;
         BoundingBox bounds = current == null ? null : current.bounds();
         this.debugLabels = this.manager.debug().drawModel(this, bounds, java, this.ticks, this.debugLabels);
     }
@@ -402,7 +402,7 @@ final class HyperionModel implements Model {
             }
         }
 
-        ModelBox current = this.box;
+        ModelHitbox current = this.box;
         if (current != null) {
             current.place(java);
         }
@@ -415,11 +415,15 @@ final class HyperionModel implements Model {
      */
     private void syncBox() {
         boolean wanted = this.hitboxMode != HitboxMode.NONE
-            && (this.hitboxMode == HitboxMode.MODEL || this.behaviors(HitboxBehavior.class).isEmpty());
-        ModelBox current = this.box;
+            && (this.hitboxMode == HitboxMode.MODEL || this.hitboxMode == HitboxMode.ENTITY || this.behaviors(HitboxBehavior.class).isEmpty());
+        ModelHitbox current = this.box;
         if (wanted && current == null) {
-            boolean forwards = this.manager.settings().behaviors().forwardDamage();
-            this.box = new ModelBox(this, this.manager.interactions(), forwards);
+            if (this.hitboxMode == HitboxMode.ENTITY && this.entity != null) {
+                this.box = new EntityBox(this, this.entity, this.manager.interactions());
+            } else {
+                boolean forwards = this.manager.settings().behaviors().forwardDamage();
+                this.box = new ModelBox(this, this.manager.interactions(), forwards);
+            }
         } else if (!wanted && current != null) {
             current.remove();
             this.box = null;
@@ -593,7 +597,7 @@ final class HyperionModel implements Model {
             }
         }
 
-        ModelBox current = this.box;
+        ModelHitbox current = this.box;
         if (current != null) {
             current.hide(viewer.player().getUniqueId());
         }
@@ -1935,7 +1939,7 @@ final class HyperionModel implements Model {
      * Take the box around the model down, when it has one.
      */
     private void removeBox() {
-        ModelBox current = this.box;
+        ModelHitbox current = this.box;
         if (current != null) {
             current.remove();
             this.box = null;

@@ -48,6 +48,7 @@ import dev.vertcode.hyperion.listener.BedrockListener;
 import dev.vertcode.hyperion.listener.CanvasWorldListener;
 import dev.vertcode.hyperion.listener.EffectListener;
 import dev.vertcode.hyperion.listener.PlayerAnimationListener;
+import dev.vertcode.hyperion.listener.EntityBoxListener;
 import dev.vertcode.hyperion.listener.HitboxListener;
 import dev.vertcode.hyperion.listener.ModelListener;
 import dev.vertcode.hyperion.listener.PackListener;
@@ -201,6 +202,7 @@ public final class HyperionPlugin extends JavaPlugin {
         this.packetListeners = List.of(
                 packets.registerListener(new BaseEntityListener(models), PacketListenerPriority.NORMAL),
                 packets.registerListener(new HitboxListener(models), PacketListenerPriority.NORMAL),
+                packets.registerListener(new EntityBoxListener(models.interactions()), PacketListenerPriority.MONITOR),
                 packets.registerListener(new RiderInputListener(models.interactions()), PacketListenerPriority.MONITOR)
         );
 
