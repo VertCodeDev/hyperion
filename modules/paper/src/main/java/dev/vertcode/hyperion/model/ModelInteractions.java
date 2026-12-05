@@ -20,6 +20,7 @@ public final class ModelInteractions {
     private final Map<Integer, HitboxTarget> hitboxes = new ConcurrentHashMap<>();
     private final Map<Integer, SeatEntry> seats = new ConcurrentHashMap<>();
     private final Map<UUID, RiderInput> inputs = new ConcurrentHashMap<>();
+    private final Map<Integer, EntityBox> entityBoxes = new ConcurrentHashMap<>();
 
     /**
      * Note the hitbox an interaction belongs to.
@@ -48,6 +49,46 @@ public final class ModelInteractions {
      */
     public void forgetHitbox(final int entityId) {
         this.hitboxes.remove(entityId);
+    }
+
+    /**
+     * Note the entity box that follows an entity, so its moves reach the box.
+     *
+     * @param entityId the entity's id
+     * @param box the box
+     */
+    void entityBox(final int entityId, final EntityBox box) {
+        this.entityBoxes.put(entityId, box);
+    }
+
+    /**
+     * Find the entity box that follows an entity.
+     *
+     * @param entityId the entity's id
+     * @return the box, or null when nothing follows it
+     */
+    public @Nullable EntityBox entityBox(final int entityId) {
+        return this.entityBoxes.get(entityId);
+    }
+
+    /**
+     * Return whether any entity box follows an entity at all, so the network threads can skip
+     * reading every move when none does.
+     *
+     * @return true when at least one does
+     */
+    public boolean hasEntityBoxes() {
+        return !this.entityBoxes.isEmpty();
+    }
+
+    /**
+     * Forget the entity box of an entity, when it is still that one.
+     *
+     * @param entityId the entity's id
+     * @param box the box
+     */
+    void forgetEntityBox(final int entityId, final EntityBox box) {
+        this.entityBoxes.remove(entityId, box);
     }
 
     /**

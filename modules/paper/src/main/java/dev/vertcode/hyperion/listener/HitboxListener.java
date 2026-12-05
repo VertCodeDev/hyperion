@@ -61,7 +61,11 @@ public final class HitboxListener implements PacketListener {
         if (event.getPacketType() == PacketType.Play.Client.ATTACK) {
             WrapperPlayClientAttack packet = new WrapperPlayClientAttack(event);
             HitboxTarget target = this.index.hitbox(packet.getEntityId());
-            if (target != null) {
+            if (target != null && target.aimsAt() >= 0) {
+                packet.setEntityId(target.aimsAt());
+                event.markForReEncode(true);
+                this.told(event, target, InteractionType.ATTACK, EquipmentSlot.HAND);
+            } else if (target != null) {
                 event.setCancelled(true);
                 this.touch(event, target, InteractionType.ATTACK, InteractionHand.MAIN_HAND, Vector3d.zero(), false);
             }
@@ -79,8 +83,24 @@ public final class HitboxListener implements PacketListener {
             return;
         }
 
-        event.setCancelled(true);
         InteractAction action = packet.getAction();
+        if (target.aimsAt() >= 0) {
+            // The box is the entity's own: the packet goes on as the client would have sent it for
+            // the entity, and the server handles it as such, at once.
+            packet.setEntityId(target.aimsAt());
+            event.markForReEncode(true);
+            boolean counts = action == InteractAction.ATTACK
+                || (this.splitPackets ? action == InteractAction.INTERACT_AT : action == InteractAction.INTERACT);
+            if (counts) {
+                InteractionType type = action == InteractAction.ATTACK ? InteractionType.ATTACK : InteractionType.INTERACT;
+                EquipmentSlot slot = packet.getHand() == InteractionHand.OFF_HAND ? EquipmentSlot.OFF_HAND : EquipmentSlot.HAND;
+                this.told(event, target, type, action == InteractAction.ATTACK ? EquipmentSlot.HAND : slot);
+            }
+
+            return;
+        }
+
+        event.setCancelled(true);
         boolean sneaking = packet.isSneaking().orElse(false);
         if (action == InteractAction.ATTACK) {
             this.touch(event, target, InteractionType.ATTACK, InteractionHand.MAIN_HAND, Vector3d.zero(), sneaking);
@@ -135,6 +155,28 @@ public final class HitboxListener implements PacketListener {
             }
 
             user.receivePacketSilently(this.aimed(carrier.getEntityId(), type, hand, location, sneaking));
+        });
+    }
+
+    /**
+     * Tell plugins of a touch on a box that passed it straight on to its entity. The touch already
+     * happened, so cancelling the event changes nothing.
+     *
+     * @param event the packet
+     * @param target the hitbox
+     * @param type a hit or a click
+     * @param slot the hand used
+     */
+    private void told(final PacketReceiveEvent event, final HitboxTarget target, final InteractionType type, final EquipmentSlot slot) {
+        Player player = event.getPlayer();
+        if (player == null) {
+            return;
+        }
+
+        this.models.runOnOwner(target.model(), () -> {
+            if (!target.model().isRemoved() && player.isOnline()) {
+                Bukkit.getPluginManager().callEvent(new ModelInteractEvent(target.model(), player, target.bone(), type, slot));
+            }
         });
     }
 

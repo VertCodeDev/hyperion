@@ -50,6 +50,7 @@ behaviors:
   hitboxes:
     # bones  A hitbox per hitbox bone. A model without hitbox bones gets one box around all of it.
     # model  One box around the whole model.
+    # entity The box of the entity carrying the model, which moves with it and shows with F3+B.
     # none   No hitbox: players click straight through the model.
     mode: bones
     # Hits on a model on an entity hurt the entity, as if the player hit it.
@@ -61,6 +62,22 @@ a cube in it with the size you want. The cube sets the size of the box and is no
 
 A hit or click on a model on an entity is passed on to that entity, so damage, reach checks and
 right-click actions work as if the player touched the entity itself.
+
+### The entity's own box
+
+`entity` gives a model on an entity the entity's own box. The entity is hidden under the model,
+and a Java client draws neither the body nor the F3+B box of a hidden entity, so players cannot
+see where to aim. With `entity`, each Java player who sees the model gets an interaction the
+entity's size, which F3+B draws. It rides an invisible marker armor stand, and every move the
+server sends for the entity is sent again for the stand from the same spot, so the box follows the
+entity along the same path on the player's screen, never a tick behind.
+
+A hit or click on it is pointed at the entity before the server reads the packet, so the server
+handles it exactly as a touch on the entity: the same reach check, charge, crits, sweeps and
+damage, with no delay. `ModelInteractEvent` still fires, but cancelling it cannot stop the touch.
+The box is the entity's size, so make the entity the size the model should be hit at. Bedrock
+players are not sent the box and hit the entity as always. A model without an entity gets the
+`model` box.
 
 ## Seats
 

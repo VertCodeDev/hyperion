@@ -22,7 +22,7 @@ import dev.vertcode.hyperion.render.PacketMarker;
  * <p>A hitbox cannot turn, so a long model gets a square box as wide as its longest side. Only
  * the thread that owns the model touches it.
  */
-final class ModelBox implements HitboxTarget {
+final class ModelBox implements HitboxTarget, ModelHitbox {
 
     private static final float MIN_SIZE = 0.25f;
 
@@ -53,7 +53,8 @@ final class ModelBox implements HitboxTarget {
      *
      * @param viewers the Java players who see the model
      */
-    void place(final List<User> viewers) {
+    @Override
+    public void place(final List<User> viewers) {
         BoundingBox box = this.model.currentBlueprint().boundingBox();
         float scale = this.model.scale();
         float nextWidth = Math.max(MIN_SIZE, (float) Math.max(box.getWidthX(), box.getWidthZ()) * scale);
@@ -87,7 +88,8 @@ final class ModelBox implements HitboxTarget {
      *
      * @return the box in the world, or null before its first frame
      */
-    @Nullable BoundingBox bounds() {
+    @Override
+    public @Nullable BoundingBox bounds() {
         return this.bounds;
     }
 
@@ -96,14 +98,16 @@ final class ModelBox implements HitboxTarget {
      *
      * @param player the player's id
      */
-    void hide(final UUID player) {
+    @Override
+    public void hide(final UUID player) {
         this.marker.hide(player);
     }
 
     /**
      * Remove the box from everyone and forget it.
      */
-    void remove() {
+    @Override
+    public void remove() {
         this.bounds = null;
         this.marker.hideAll();
         this.index.forgetHitbox(this.marker.entityId());
