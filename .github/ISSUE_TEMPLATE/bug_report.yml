@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Hyperion does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Load this model ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hyperion version
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Server software
+      options:
+        - Paper
+        - Folia
+        - Canvas
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Versions
+      placeholder: Minecraft 26.3, Java 25, Geyser 2.12.1
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which players see it?
+      options:
+        - Java
+        - Bedrock
+        - Both
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or the model file
+      description: Paste the error, or attach the .bbmodel if you can share it.
+      render: shell
