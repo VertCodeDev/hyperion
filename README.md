@@ -162,6 +162,9 @@ dependencies {
 Issues and pull requests are welcome. For anything bigger than a small fix, open an issue first so
 we can talk about the approach before you spend time on it.
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and report security problems as described in
+[SECURITY.md](SECURITY.md).
+
 # 🙏 Credits
 
 Hyperion is inspired by the work of [BetterModel](https://github.com/toxicity188/BetterModel) and
